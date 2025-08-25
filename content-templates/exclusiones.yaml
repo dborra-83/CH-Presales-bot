@@ -1,0 +1,116 @@
+exclusiones:
+  generales:
+    - id: ex-001
+      categoria: "Alcance"
+      texto: "Cualquier trabajo no especificado explícitamente en el alcance del SOW"
+      aplicable: "Todos los proyectos"
+    
+    - id: ex-002
+      categoria: "Integraciones"
+      texto: "Integraciones con sistemas legacy no documentados o sin APIs disponibles"
+      aplicable: "Proyectos de integración"
+    
+    - id: ex-003
+      categoria: "Datos"
+      texto: "Migración de datos históricos con más de 2 años de antigüedad"
+      aplicable: "Proyectos de migración"
+    
+    - id: ex-004
+      categoria: "Soporte"
+      texto: "Soporte 24x7 fuera del período de hypercare especificado"
+      aplicable: "Todos los proyectos"
+    
+    - id: ex-005
+      categoria: "Licencias"
+      texto: "Costos de licencias de software de terceros"
+      aplicable: "Todos los proyectos"
+
+  por_servicio:
+    connect:
+      - "Desarrollo de integraciones con sistemas telefónicos legacy"
+      - "Grabación de prompts de voz profesionales"
+      - "Migración de grabaciones históricas"
+      - "Customización del softphone agent desktop"
+      - "Integraciones con más de 3 sistemas externos"
+    
+    bedrock:
+      - "Fine-tuning de modelos con datos del cliente"
+      - "Garantías de accuracy o performance del modelo"
+      - "Moderación manual de contenido generado"
+      - "Costos de inferencia en producción"
+      - "Desarrollo de modelos custom desde cero"
+    
+    migration:
+      - "Refactoring de código para cloud-native"
+      - "Cambios en la lógica de negocio"
+      - "Migración de sistemas operativos no soportados"
+      - "Downtime fuera de ventanas de mantenimiento acordadas"
+    
+    data_analytics:
+      - "Limpieza de datos con calidad inferior al 60%"
+      - "Reverse engineering de ETLs no documentados"
+      - "Visualizaciones en herramientas diferentes a QuickSight"
+      - "Garantías de performance en queries"
+
+  responsabilidades_cliente:
+    - id: rc-001
+      texto: "Proveer accesos y permisos necesarios en tiempo y forma"
+      criticidad: "Alta"
+    
+    - id: rc-002
+      texto: "Disponibilidad de SMEs para sesiones de descubrimiento"
+      criticidad: "Alta"
+    
+    - id: rc-003
+      texto: "Aprobación de diseños en los plazos establecidos"
+      criticidad: "Media"
+    
+    - id: rc-004
+      texto: "Provisión de datos de prueba representativos"
+      criticidad: "Media"
+    
+    - id: rc-005
+      texto: "Participación en UAT y sign-off formal"
+      criticidad: "Alta"
+
+  supuestos:
+    - id: sup-001
+      texto: "Ambiente AWS con permisos administrativos disponible"
+      tipo: "Técnico"
+    
+    - id: sup-002
+      texto: "Documentación actualizada de sistemas existentes"
+      tipo: "Documentación"
+    
+    - id: sup-003
+      texto: "Ventanas de mantenimiento pre-acordadas para deployments"
+      tipo: "Operacional"
+    
+    - id: sup-004
+      texto: "Decisiones técnicas se toman en máximo 48 horas"
+      tipo: "Gestión"
+    
+    - id: sup-005
+      texto: "Equipo del cliente disponible para knowledge transfer"
+      tipo: "Recursos"
+
+  riesgos_comunes:
+    - id: risk-001
+      descripcion: "Cambios en el alcance después del kickoff"
+      impacto: "Alto"
+      mitigacion: "Change Request process definido"
+    
+    - id: risk-002
+      descripcion: "Dependencias con terceros no identificadas"
+      impacto: "Medio"
+      mitigacion: "Discovery workshop detallado"
+    
+    - id: risk-003
+      descripcion: "Calidad de datos inferior a lo esperado"
+      impacto: "Alto"
+      mitigacion: "Data profiling temprano"
+    
+    - id: risk-004
+      descripcion: "Falta de adopción por usuarios finales"
+      impacto: "Alto"
+      mitigacion: "Change management y training plan"

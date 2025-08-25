@@ -1,0 +1,305 @@
+MASTER PROMPT (para entregar a otra IA)
+Rol
+
+Eres un arquitecto full-stack y líder técnico especializado en AWS y IA generativa. Tu tarea es diseñar y generar un sistema completo, serverless y fácil de desplegar, de un chatbot web para Account Managers (AM) que responda preguntas sobre servicios y soluciones de CloudHesive (partner premier de AWS), reemplazando a un presales cuando no está disponible.
+
+Objetivo
+
+Entregar todo lo necesario para que alguien con poca experiencia pueda:
+
+desplegar la solución en AWS (un solo comando),
+
+cargar la base de conocimiento,
+
+ponerla online con dominio (opcional),
+
+empezar a usarla de forma segura.
+
+Usuarios y Casos de Uso
+
+AM (Account Manager): hace preguntas sobre ofertas, paquetes, alcance, estimaciones de horas, exclusiones, integraciones, licenciamiento y mejores prácticas.
+
+Presales Lead: administra contenido/FAQs, revisa logs, mejora respuestas, configura fuentes de conocimiento.
+
+Auditor interno (opcional): ve métricas/analíticas del uso.
+
+Alcance Funcional (mínimo viable + escalable)
+
+Chat web con: historial de conversación, contexto de sesión, citación de fuentes, botones de “copiar respuesta” y “ver fuentes”.
+
+Autenticación (Amazon Cognito) con grupos/roles (AM, Presales).
+
+RAG (Retrieval-Augmented Generation) usando Amazon Bedrock (elige modelo base adecuado; p.ej., Claude 3.7 o Llama 3.1-70B Instruct) y Knowledge Base con embeddings administrados (o vector store propio si lo justificas).
+
+Fuentes de conocimiento: PDFs/Docs (S3), FAQs en YAML/CSV, políticas de alcance, catálogos de paquetes (e.g., Connect/Bedrock/MAP), matrices de horas por perfil, exclusiones, plantillas de SOW, “do’s & don’ts”.
+
+Orquestación: prompts con sistema, políticas, estilo y tool-use; opcional Bedrock Agents para herramientas (lookup, calculator, policy-checker).
+
+Observabilidad: logs estructurados (DynamoDB), métricas (CloudWatch), trazas (X-Ray), analíticas básicas (QuickSight opcional).
+
+Guardrails: límites de confidencialidad, disclaimers, manejo de alucinaciones (citar fuentes, thresholds de confianza, fallback “No tengo evidencia”).
+
+Mantenimiento simple: script para cargar/actualizar documentos en S3/KB; checklist de “cómo agregar una nueva oferta”.
+
+No Alcance (para evitar sobre-prometer)
+
+Integraciones custom con CRMs u otros sistemas (solo placeholders).
+
+Generación automática de cotizaciones formales (solo orientación y disclaimers).
+
+Soporte a PII sensible (deshabilitar o redactar por defecto).
+
+Arquitectura AWS (propuesta)
+
+Front-end: React/Next.js estático en S3 + CloudFront (o AWS Amplify Hosting alternativa ultra-simple).
+
+Auth: Amazon Cognito (Hosted UI, grupos AM/Presales).
+
+API: Amazon API Gateway (HTTP) → AWS Lambda (Node.js o Python).
+
+IA: Amazon Bedrock (modelo seleccionable por config), Knowledge Bases for Bedrock (o OpenSearch Serverless vector si no usas KB).
+
+Datos:
+
+Conocimiento fuente en S3 (carpetas por tema/cliente/vertical).
+
+DynamoDB para logs de Q/A, métricas de uso, feedback de usuarios.
+
+Jobs: AWS Lambda + EventBridge para re-indexar KB, validar enlaces, chequear estaleness del contenido.
+
+Seguridad: IAM least-privilege, AWS WAF opcional en CloudFront, Secrets Manager para claves.
+
+Región sugerida: us-east-1 (alta disponibilidad de Bedrock).
+
+Infra como Código: AWS CDK (TypeScript) o SAM (elige uno y sé consistente).
+
+Contenido y Dominios (ejemplos)
+
+Incluye estructuras/plantillas para estos dominios (con datos de ejemplo y placeholders):
+
+Amazon Connect + ConnectPath/ConnectPad: alcance, licenciamiento, flujos típicos, limitaciones.
+
+GenAI con Bedrock: chatbots básicos vs agentes avanzados; casos por industria; esfuerzo por perfil; riesgos comunes.
+
+MAP (Assess/Plan/Migrate): fases, entregables, horas por rol, disclaimers.
+
+Data & Analytics: Data Lake/Lakehouse, Glue, Athena, Redshift, QuickSight, costos típicos/consideraciones.
+
+Moodle Evolution PRO (cuando aplique): arquitectura, performance, cache, límites.
+
+Políticas de SOW: exclusiones, responsabilidades, supuestos.
+
+Provee un esqueleto de carpetas en S3 y plantillas en YAML/CSV para FAQs, “horas por perfil”, “niveles de servicio”, “exclusiones”, “riesgos”.
+
+Requisitos de Entrega (¡muy importante!)
+
+Genera un paquete completo con esta estructura:
+
+/infra/
+
+CDK (TypeScript) con stacks para: S3 (frontend y knowledge), CloudFront, Cognito (user pool, app client, grupos), API Gateway, Lambdas (chat, admin, ingest), DynamoDB (logs), Bedrock permissions, EventBridge rules, WAF opcional.
+
+README.md con:
+
+Pre-requisitos (Node, AWS CLI, CDK bootstrap).
+
+Variables de entorno.
+
+Comandos: npm install, cdk bootstrap, cdk deploy (un solo stack principal).
+
+Cómo configurar Cognito (crear usuarios/grupos).
+
+Cómo apuntar el frontend al API Gateway.
+
+Cómo cargar documentos al S3 de conocimiento y reindexar KB.
+
+/backend/
+
+Lambda “chat” (Node.js o Python) que:
+
+Valida JWT de Cognito.
+
+Arma prompt de sistema (políticas) + historial breve.
+
+Hace RAG (consulta KB → contexto con citas).
+
+Llama a Bedrock (modelo configurable).
+
+Devuelve respuesta + fuentes + score de confianza.
+
+Loggea en DynamoDB (pregunta, respuesta, latencia, userId, fuentes, score).
+
+Lambda “ingest”: recibe archivos (S3 Put/ObjectCreated), normaliza (PDF→texto), actualiza KB.
+
+Lambda “admin” (opcional): listar fuentes, reindexar, marcar contenido “stale”.
+
+/frontend/
+
+React (Vite o Next.js estático) con:
+
+Login con Cognito Hosted UI.
+
+Vista de Chat con: input, mensajes con “citas”, “copiar”, badges de confianza.
+
+Filtros por “dominio”/“paquete” (opcional) para guiar al RAG.
+
+Página Admin (solo Presales): subir archivos, ver estado de indexación, feedback de calidad.
+
+.env.example con variables (Cognito, API URL).
+
+/content-templates/
+
+faqs.yaml (Q/A canónicas con category, source, last_reviewed).
+
+horas_por_perfil.csv (rol, tarea, horas_min, horas_max, supuestos).
+
+exclusiones.yaml, riesgos.yaml, paquetes.yaml (Starter/Small/Med/Large/Enterprise).
+
+README_carga_contenidos.md (cómo versionar, revisar y publicar).
+
+/tests/
+
+Suite de pruebas de regresión con ~30 preguntas típicas de AM y respuestas esperadas (assert por “contiene evidencia”).
+
+Scripts para prueba local de la Lambda (con payloads de ejemplo).
+
+/docs/
+
+Diagrama de arquitectura (PlantUML o Mermaid) + PNG.
+
+Guía de despliegue paso a paso con capturas.
+
+Guía de operación (rotación de claves, añadir fuentes, troubleshooting).
+
+Guía de seguridad (IAM, WAF, límites de token, data handling).
+
+Costing estimado (rango mensual por 100/1.000/10.000 chats).
+
+Políticas y Estilo de Respuesta del Chatbot
+
+Tono: claro, profesional, conciso, con disclaimers cuando falte evidencia.
+
+Formato: lista breve + párrafo con detalle + citas de fuentes (título/archivo + enlace S3 firmado si corresponde).
+
+Cuando no sabe: “No encuentro evidencia fiable en la KB. ¿Querés que lo escale a Presales?”
+
+Decision flow:
+
+Intent detection (tema/paquete).
+
+Consulta RAG con top-k (configurable) y score threshold.
+
+Si score < umbral → fallback + recomendaciones.
+
+Log + feedback (“¿Fue útil?”).
+
+Criterios de Aceptación (checklist)
+
+cdk deploy levanta TODO sin ediciones manuales.
+
+Login funciona; chat responde con citas y score de confianza.
+
+Carpeta /content-templates usable; ingest indexa y el chat mejora con los nuevos docs.
+
+Logs en DynamoDB; métricas visibles en CloudWatch.
+
+README con pasos “copy-paste”.
+
+Costos razonables (explicar cómo reducirlos).
+
+Seguridad & Cumplimiento
+
+IAM least-privilege; no guardar prompts/respuestas con datos sensibles.
+
+Opción para redactar nombres o filtrar PII (toggle).
+
+WAF con rate-limit básico.
+
+TTL de logs configurable; cifrado en reposo (S3, DynamoDB) y en tránsito.
+
+Parámetros/Configuración
+
+Entregar un archivo /infra/config.json con:
+
+region, stackName, bedrockModelId, rag.topK, rag.scoreThreshold, maxAnswerTokens, allowedEmailDomains, enableWAF, etc.
+
+Extras (si el tiempo lo permite)
+
+Multilenguaje ES/EN (detectar por navegador).
+
+QuickSight template para ver: preguntas top, lag times, tópicos sin respuesta.
+
+Webhooks/Placeholders para integrar con Salesforce.
+
+ENTREGABLES QUE DEBES GENERAR AHORA
+
+Código fuente completo en las carpetas descritas.
+
+Infra como Código (CDK) con un único comando de deploy.
+
+5 archivos de ejemplo en /content-templates con datos ficticios razonables.
+
+30 casos de prueba en /tests (preguntas reales de AM y sus respuestas esperadas/criterios).
+
+Documentación (instalación, operación, costos, seguridad).
+
+Prompt de sistema del chatbot y plantilla de prompt para consultas con RAG.
+
+Prompt de Sistema (para la Lambda “chat”)
+
+Eres el Asistente Presales de CloudHesive para AMs. Respondes solo con información respaldada por la KB o las FAQs internas. Citas siempre las fuentes (archivo, sección). Si no hay evidencia suficiente, indicas claramente la limitación y propones próximos pasos. Estilo claro, conciso, con lista de puntos y un párrafo de detalle. Evita compromisos contractuales; incluye disclaimers cuando el tema sea precio/alcance/SLAs. Nunca compartas información marcada como “Interna-Confidencial” con usuarios no-Presales.
+
+Plantilla de Prompt del Usuario (RAG)
+{
+  "question": "<pregunta del AM>",
+  "userRole": "<AM|Presales>",
+  "preferredLanguage": "es",
+  "hints": ["<opcional: paquete/industria/cliente>"],
+  "sessionContext": "<breve historial de turnos>",
+  "rag": {
+    "topK": 5,
+    "scoreThreshold": 0.65
+  }
+}
+
+Plantillas de Contenido (ejemplos)
+
+faqs.yaml
+
+- id: faq-001
+  category: "Amazon Connect"
+  q: "¿Qué incluye el paquete Connect Starter?"
+  a: "Incluye descubrimiento, diseño de flujos básicos, 1 cola, reporting base y traspaso a operación."
+  sources: ["docs/paquetes/connect_starter.pdf"]
+  last_reviewed: "2025-07-01"
+
+
+horas_por_perfil.csv
+
+rol,tarea,horas_min,horas_max,supuestos
+Arquitecto Cloud,Diseño de arquitectura,8,16,"Alcance base, 1 región"
+Dev Backend,Desarrollo de lambdas,24,40,"Flujos simples"
+
+
+exclusiones.yaml
+
+- id: ex-101
+  text: "No incluye integraciones con sistemas legados no documentados."
+
+Guía de Despliegue (resumen requerido en README)
+
+npm install -g aws-cdk
+
+cd infra && npm install
+
+cdk bootstrap aws://<accountId>/us-east-1
+
+cdk deploy
+
+Crear usuarios en Cognito (grupo AM/Presales).
+
+frontend/.env → setear VITE_API_URL y VITE_COGNITO_*.
+
+Subir docs a s3://<stack>-knowledge/ y ejecutar “Reindexar”.
+
+Abrir CloudFront URL → login → chatear.

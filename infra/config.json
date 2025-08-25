@@ -1,0 +1,24 @@
+{
+  "region": "us-east-1",
+  "stackName": "CHPresalesBotStack",
+  "bedrockModelId": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+  "rag": {
+    "topK": 5,
+    "scoreThreshold": 0.65
+  },
+  "maxAnswerTokens": 2048,
+  "allowedEmailDomains": ["cloudhesive.com"],
+  "enableWAF": true,
+  "cognitoSettings": {
+    "selfSignUpEnabled": false,
+    "mfaConfiguration": "OPTIONAL",
+    "passwordPolicy": {
+      "minLength": 8,
+      "requireUppercase": true,
+      "requireLowercase": true,
+      "requireNumbers": true,
+      "requireSymbols": true
+    }
+  },
+  "userGroups": ["AM", "Presales", "Admin"]
+}

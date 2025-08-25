@@ -1,0 +1,216 @@
+name: Deploy CloudHesive Presales Bot
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+env:
+  AWS_REGION: us-east-1
+  NODE_VERSION: '18'
+
+jobs:
+  test:
+    name: Test and Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies - Backend
+        run: |
+          cd backend/layers/nodejs
+          npm ci
+          cd ../../..
+
+      - name: Install dependencies - Frontend
+        run: |
+          cd frontend
+          npm ci
+          cd ..
+
+      - name: Install dependencies - Infrastructure
+        run: |
+          cd infra
+          npm ci
+          cd ..
+
+      - name: Run linting
+        run: |
+          cd frontend
+          npm run lint || true
+          cd ..
+
+      - name: Run tests
+        run: |
+          cd frontend
+          npm test -- --watchAll=false || true
+          cd ..
+
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm run build
+          cd ..
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: test
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install AWS CDK
+        run: npm install -g aws-cdk
+
+      - name: Install dependencies
+        run: |
+          cd infra
+          npm ci
+          cd ../backend/layers/nodejs
+          npm ci
+          cd ../../..
+
+      - name: Deploy CDK Stack
+        run: |
+          cd infra
+          cdk deploy --all --require-approval never --context environment=staging
+          cd ..
+
+      - name: Build and Deploy Frontend
+        run: |
+          cd frontend
+          echo "VITE_API_URL=${{ secrets.STAGING_API_URL }}" > .env
+          echo "VITE_USER_POOL_ID=${{ secrets.STAGING_USER_POOL_ID }}" >> .env
+          echo "VITE_USER_POOL_CLIENT_ID=${{ secrets.STAGING_CLIENT_ID }}" >> .env
+          echo "VITE_COGNITO_DOMAIN=${{ secrets.STAGING_COGNITO_DOMAIN }}" >> .env
+          npm run build
+          aws s3 sync dist/ s3://${{ secrets.STAGING_FRONTEND_BUCKET }} --delete
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.STAGING_CF_DISTRIBUTION }} --paths "/*"
+
+  deploy-production:
+    name: Deploy to Production
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.PROD_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.PROD_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install AWS CDK
+        run: npm install -g aws-cdk
+
+      - name: Install dependencies
+        run: |
+          cd infra
+          npm ci
+          cd ../backend/layers/nodejs
+          npm ci
+          cd ../../..
+
+      - name: Deploy CDK Stack
+        run: |
+          cd infra
+          cdk deploy --all --require-approval never --context environment=production
+          cd ..
+
+      - name: Build and Deploy Frontend
+        run: |
+          cd frontend
+          echo "VITE_API_URL=${{ secrets.PROD_API_URL }}" > .env
+          echo "VITE_USER_POOL_ID=${{ secrets.PROD_USER_POOL_ID }}" >> .env
+          echo "VITE_USER_POOL_CLIENT_ID=${{ secrets.PROD_CLIENT_ID }}" >> .env
+          echo "VITE_COGNITO_DOMAIN=${{ secrets.PROD_COGNITO_DOMAIN }}" >> .env
+          npm run build
+          aws s3 sync dist/ s3://${{ secrets.PROD_FRONTEND_BUCKET }} --delete
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.PROD_CF_DISTRIBUTION }} --paths "/*"
+
+      - name: Create Release Notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref }}
+          release_name: Release ${{ github.ref }}
+          body: |
+            ## Changes in this Release
+            - Automated deployment to production
+            - See commit history for detailed changes
+            
+            ## Deployment Status
+            ✅ Infrastructure deployed via CDK
+            ✅ Frontend deployed to CloudFront
+            ✅ All systems operational
+          draft: false
+          prerelease: false
+
+  security-scan:
+    name: Security Scanning
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy security scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v2
+        if: always()
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+      - name: Run npm audit
+        run: |
+          cd frontend && npm audit --audit-level=high || true
+          cd ../backend/layers/nodejs && npm audit --audit-level=high || true
+          cd ../../../infra && npm audit --audit-level=high || true

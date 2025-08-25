@@ -1,0 +1,164 @@
+faqs:
+  - id: faq-001
+    category: "Amazon Connect"
+    q: "¿Qué incluye el paquete Connect Starter?"
+    a: |
+      El paquete Connect Starter incluye:
+      - Descubrimiento y análisis de requerimientos (8 horas)
+      - Diseño de flujos básicos IVR (16 horas)
+      - Configuración de 1 cola con routing básico
+      - Reporting base con métricas estándar
+      - Documentación y traspaso a operación
+      - Soporte post-implementación por 30 días
+    sources: ["docs/paquetes/connect_starter.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.95
+
+  - id: faq-002
+    category: "Amazon Connect"
+    q: "¿Cuál es la diferencia entre Connect Small y Connect Medium?"
+    a: |
+      Connect Small (40-80 horas):
+      - Hasta 3 flujos IVR
+      - 2-3 colas con routing básico
+      - Integración con 1 sistema
+      
+      Connect Medium (80-160 horas):
+      - Hasta 8 flujos IVR complejos
+      - 5-8 colas con routing avanzado
+      - Integración con 2-3 sistemas
+      - Reportería personalizada
+      - Lambda functions para lógica de negocio
+    sources: ["docs/paquetes/connect_comparison.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.92
+
+  - id: faq-003
+    category: "Bedrock"
+    q: "¿Qué casos de uso incluye el paquete GenAI Starter con Bedrock?"
+    a: |
+      El paquete GenAI Starter con Bedrock incluye:
+      - Chatbot conversacional básico
+      - Summarization de documentos
+      - Q&A sobre base de conocimiento
+      - Análisis de sentimiento
+      - Extracción de entidades
+      Duración: 40-60 horas
+      Incluye: POC funcional, no producción
+    sources: ["docs/paquetes/bedrock_starter.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.88
+
+  - id: faq-004
+    category: "Bedrock"
+    q: "¿Cómo se estructura un proyecto de RAG con Bedrock?"
+    a: |
+      Estructura típica de proyecto RAG:
+      1. Diseño de arquitectura (8-16 horas)
+      2. Configuración de Knowledge Base (8 horas)
+      3. Desarrollo de pipeline de ingesta (16-24 horas)
+      4. Implementación de retrieval y generación (24-40 horas)
+      5. Fine-tuning de prompts (8-16 horas)
+      6. Testing y optimización (16-24 horas)
+      Total: 80-140 horas según complejidad
+    sources: ["docs/technical/rag_implementation.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.91
+
+  - id: faq-005
+    category: "MAP"
+    q: "¿Qué incluye la fase de Assessment en MAP?"
+    a: |
+      MAP Assessment incluye:
+      - Descubrimiento de aplicaciones (40-60 horas)
+      - Análisis de dependencias
+      - Evaluación de complejidad migratoria
+      - TCO análisis (on-premise vs cloud)
+      - Definición de waves de migración
+      - Reporte ejecutivo con roadmap
+      Duración típica: 2-4 semanas
+    sources: ["docs/map/assessment_phase.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.93
+
+  - id: faq-006
+    category: "MAP"
+    q: "¿Cuáles son los entregables de MAP Mobilize?"
+    a: |
+      Entregables MAP Mobilize:
+      - Landing Zone configurada
+      - Runbooks de migración
+      - Políticas de seguridad y compliance
+      - Plan detallado por wave
+      - Pilots migrados (2-3 aplicaciones)
+      - Equipo entrenado en herramientas AWS
+      - Estimación refinada para Migrate
+    sources: ["docs/map/mobilize_deliverables.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.90
+
+  - id: faq-007
+    category: "Data & Analytics"
+    q: "¿Qué incluye una implementación de Data Lake Foundation?"
+    a: |
+      Data Lake Foundation incluye:
+      - Diseño de arquitectura (3 zonas: raw, processed, curated)
+      - S3 buckets con lifecycle policies
+      - AWS Glue catalog configuration
+      - Glue ETL jobs básicos (5-10)
+      - Athena para queries SQL
+      - IAM roles y políticas
+      - QuickSight dashboard básico
+      Esfuerzo: 120-200 horas
+    sources: ["docs/data/datalake_foundation.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.89
+
+  - id: faq-008
+    category: "Políticas"
+    q: "¿Cuáles son las exclusiones estándar en un SOW?"
+    a: |
+      Exclusiones estándar:
+      - Cambios fuera del alcance definido
+      - Integraciones con sistemas no documentados
+      - Migración de datos históricos > 2 años
+      - Soporte 24x7 (se cotiza aparte)
+      - Licencias de terceros
+      - Hardware on-premise
+      - Desarrollo de features no especificadas
+      - Rollback de cambios aprobados
+    sources: ["docs/policies/standard_exclusions.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.94
+
+  - id: faq-009
+    category: "Estimaciones"
+    q: "¿Cómo se calculan las horas para una integración con Salesforce?"
+    a: |
+      Estimación integración Salesforce:
+      - Análisis y diseño: 16-24 horas
+      - Configuración conectores: 8-16 horas
+      - Desarrollo de mapeos: 24-40 horas
+      - Testing end-to-end: 16-24 horas
+      - Documentación: 8 horas
+      Total: 72-112 horas
+      Factores: complejidad de objetos, volumen de datos, bidireccionalidad
+    sources: ["docs/integrations/salesforce_estimation.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.87
+
+  - id: faq-010
+    category: "Best Practices"
+    q: "¿Cuáles son los checkpoints críticos en un proyecto?"
+    a: |
+      Checkpoints críticos:
+      1. Kickoff: alcance firmado, equipo asignado
+      2. Diseño aprobado: arquitectura validada con stakeholders
+      3. 50% desarrollo: demo funcional, ajustes tempranos
+      4. UAT: criterios de aceptación definidos
+      5. Go-live: rollback plan, monitoring activo
+      6. Handover: documentación completa, knowledge transfer
+      Cada checkpoint requiere sign-off formal del cliente
+    sources: ["docs/methodology/project_checkpoints.pdf"]
+    last_reviewed: "2025-01-01"
+    confidence: 0.92

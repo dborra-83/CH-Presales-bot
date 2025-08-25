@@ -1,0 +1,30 @@
+rol,tarea,horas_min,horas_max,supuestos,complejidad
+Arquitecto Cloud,Diseño de arquitectura AWS,8,16,"Arquitectura simple, 1 región",Baja
+Arquitecto Cloud,Diseño de arquitectura multi-región,24,40,"Multi-región, HA, DR",Alta
+Arquitecto Cloud,Well-Architected Review,16,24,"Review completo, reporte ejecutivo",Media
+Dev Backend Senior,Desarrollo Lambda functions,16,24,"5-10 funciones, lógica simple",Baja
+Dev Backend Senior,Desarrollo Lambda con Step Functions,32,48,"Workflow complejo, error handling",Alta
+Dev Backend Senior,API Gateway + Lambda integration,24,32,"REST API, auth, validaciones",Media
+Dev Backend Junior,Desarrollo Lambda básico,24,40,"Supervisión requerida",Baja
+Dev Frontend Senior,React SPA development,40,60,"Diseño responsive, 10-15 pantallas",Media
+Dev Frontend Senior,React + Amplify,32,48,"Con componentes Amplify UI",Baja
+DevOps Engineer,CI/CD pipeline setup,16,24,"GitHub Actions o CodePipeline",Media
+DevOps Engineer,Infrastructure as Code (CDK),24,40,"Stack completo, multi-environment",Alta
+DevOps Engineer,Kubernetes setup (EKS),40,60,"Cluster production-ready",Alta
+Data Engineer,Glue ETL jobs,16,24,"5-10 jobs, transformaciones básicas",Baja
+Data Engineer,Data pipeline complejo,40,60,"Múltiples fuentes, CDC, validaciones",Alta
+Data Engineer,Kinesis streaming setup,24,32,"Real-time processing básico",Media
+ML Engineer,SageMaker model deployment,32,48,"Modelo pre-entrenado, endpoint",Media
+ML Engineer,Bedrock fine-tuning,40,60,"Custom model, evaluation metrics",Alta
+QA Engineer,Test plan y casos de prueba,16,24,"Funcional + integración",Media
+QA Engineer,Automation testing setup,32,48,"Framework completo, CI integration",Alta
+Project Manager,Gestión de proyecto,8,12,"Por semana de proyecto",N/A
+Project Manager,Stakeholder management,4,8,"Por semana, proyectos complejos",N/A
+Solutions Architect,Pre-sales support,8,16,"Propuesta técnica, sizing",Media
+Solutions Architect,Workshop facilitation,16,24,"Immersion Day, hands-on labs",Media
+Security Engineer,Security assessment,24,32,"Compliance check, remediation plan",Alta
+Security Engineer,IAM setup avanzado,16,24,"Roles, policies, federación",Alta
+DBA,RDS setup y optimización,16,24,"Single instance, backups, monitoring",Media
+DBA,Aurora cluster setup,24,40,"Multi-AZ, read replicas, performance",Alta
+Network Engineer,VPC design complejo,16,24,"Multi-tier, Transit Gateway",Alta
+Network Engineer,Direct Connect setup,32,48,"Incluye coordinación con carrier",Alta
